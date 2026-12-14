@@ -11,6 +11,7 @@ import soluxLightLogo from '@/assets/logo_a.png'
 import './App.css'
 
 function WaitlistDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const [phone, setPhone] = useState('')
   const [email, setEmail] = useState('')
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle')
   const [error, setError] = useState('')
@@ -23,7 +24,7 @@ function WaitlistDialog({ open, onClose }: { open: boolean; onClose: () => void 
   }, [open, onClose])
 
   useEffect(() => {
-    if (!open) { setEmail(''); setStatus('idle'); setError('') }
+    if (!open) { setPhone(''); setEmail(''); setStatus('idle'); setError('') }
   }, [open])
 
   if (!open) return null
@@ -33,7 +34,7 @@ function WaitlistDialog({ open, onClose }: { open: boolean; onClose: () => void 
     setStatus('submitting')
     setError('')
     try {
-      const response = await fetch('/api/waitlist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email.trim() }) })
+      const response = await fetch('/api/waitlist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone: phone.trim(), email: email.trim() }) })
       const result = await response.json() as { error?: string }
       if (!response.ok) throw new Error(result.error || 'Something went wrong. Please try again.')
       setStatus('success')
@@ -49,10 +50,12 @@ function WaitlistDialog({ open, onClose }: { open: boolean; onClose: () => void 
       {status === 'success' ? <div className="waitlist-success"><span className="waitlist-success-icon"><Check size={20} /></span><h2 id="waitlist-title">You&apos;re on the list.</h2><p>We&apos;ll be in touch when Orientaa is ready for your next chapter.</p><Button variant="teal" onClick={onClose}>Done</Button></div> : <>
         <p className="section-kicker">Early access</p>
         <h2 id="waitlist-title">Be first to find<br /><em>your fit.</em></h2>
-        <p className="waitlist-description">Leave your email and we&apos;ll let you know when Orientaa is ready for your next chapter.</p>
+        <p className="waitlist-description">Share your WhatsApp number, including your country code, and we&apos;ll let you know when Orientaa is ready for your next chapter.</p>
         <form className="waitlist-form" onSubmit={handleSubmit}>
-          <label htmlFor="waitlist-email">Email address</label>
-          <input id="waitlist-email" name="email" type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={(event) => setEmail(event.target.value)} required />
+          <label htmlFor="waitlist-phone">WhatsApp number (include country code)</label>
+          <input id="waitlist-phone" name="phone" type="tel" autoComplete="tel" inputMode="tel" placeholder="+237 6XX XXX XXX" value={phone} onChange={(event) => setPhone(event.target.value)} required />
+          <label htmlFor="waitlist-email">Email address (optional)</label>
+          <input id="waitlist-email" name="email" type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={(event) => setEmail(event.target.value)} />
           {status === 'error' && <p className="waitlist-error" role="alert">{error}</p>}
           <Button type="submit" variant="teal" disabled={status === 'submitting'}>{status === 'submitting' ? 'Joining...' : 'Join the waitlist'} {status !== 'submitting' && <ArrowRight size={17} />}</Button>
         </form>
